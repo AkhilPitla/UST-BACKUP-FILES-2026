@@ -1,0 +1,266 @@
+COBOL (Common Business Oriented Language) – 12-15 sessions
+-----
+Intro COBOL Program Structure          -              Division, Section & Paragraph					-- DONE	
+Variable Declarations                  -              Level Numbers, PIC clause, Data types & Size	-- DONE
+Input-Output & Arithmetic              -              VALUE CLAUSE, Accept & Display - Compute		-- DONE
+Data Movement Verbs                    -              Simple Move, Move with Of clause, Group Move & CORR	
+Conditional Statements                 -              IF & Evaluate Statement – Continue & Next Sentence  
+Control Sequence Verbs                 -              Perform ,STOP RUN, GOBACK, EXIT, EXIT PROGRAM, GOTO 
+File Handling                          -              OPEN, READ, WRITE, REWRITE, DELETE & CLOSE
+Memory Saving                          -              Usage Clause, 88 Level Number, Redefines & Renames 66 LEVEL
+Array-Occurs table                     -              Search & Search All - PERFORM VARYING
+Sub-Program                            -              CALL Statement                (Static & Dynamic Call)
+String Handling Verbs                  -              String, Unstring, Inspect & Referential
+=============================================================================================================
+1. DISPLAY PGM    2. ADDPGM01 -ABEND   3. CLAIM DATA 10 VARIABLE.    4. CUSTPGM3 
+=============================================================================================================
+COBOL CLASS 06:-
+Conditional Statements                 -              IF & Evaluate Statement – Continue & Next Sentence  
+=====
+ IN COBOL ->  2 THINGS		1. CALCAUTION    2. CONDITION CHECK  1. FILTER CONDITION  2. DATA VALIDATE  3. DATA COMPARE 
+
+	2 STATEMENT		1. IF CONDITION -TODAY		2. EVALUATE STATEMENT -TOMORROW.
+
+==> IF STATEMENT:  - CONDITIONAL STATEMENT , CHECK SOME VALUE AND CONTROL THE EXECUTION FLOW.
+
+	SYNTAX:
+
+	SIMPLE IF:		IF CONDITION
+						T- S1,S2
+					END-IF.
+
+	IF-ELSE 			IF CONDITION
+						T- S1,S2
+					ELSE
+						F- S3,S4
+					END-IF.
+
+MULTIPLE POSISABLE VALUE :		1. IF-ELSE LADDER  	 OR   2. EVALUATE
+
+	IF-ELSE LADDER:										A-10
+						IF COND-1					IF A > 5
+							T-S1,S2
+						ELSE
+						IF COND-2					IF A > 6
+							T-S3,S4
+						ELSE
+							F-S5,S6
+						END-IF
+						END-IF.
+						S7					 COND-1 -> TRUE -> S1,S2,S7
+											 COND-2 -> TRUE -> S3,S4,S7
+											COND-1 & 2 - TRUE --> 	S1,S2,S7
+							
+	->
+	NESTED-IF				IF CONDITION-1
+							S1
+							S2
+							IF CONDITION-2
+								S3
+							ELSE
+								S4
+							END-IF
+						ELSE
+							S5
+						END-IF.
+
+	--> IN B/W IF & END-IF  --> DO NOT USE ANY DOT (. -IMPLICT TERMINATOR)
+	--> TRY TO CODE EQUAL NUM OF - IF & END-IF.
+==
+ == ABOVE IS BOOK POINT <==  ==> BELOW IS THE PROJECT POINT <==
+===
+CODE A SIMPLE  --  TO ACCEPT CUSTOMER DETAILS --> BASED ON GENDER -> ASSIGN A CUSTOMER-TITLE AS BELOW..
+			
+				1. ACCEPT CUST-DETAILS
+					2. LOGIC  ->   GENDER -- MALE ->  TITLE -MR. ANIL
+										FEMALE ->  TITLE -MRs. RANI
+				3. DISPLAY THE DETAILS
+
+		ID DIVISION.
+		PROGRAM-ID. CUSTPGM1.
+		AUTHOR. NAME.
+		DATE-WRITTEN. TODAY.
+
+		ENVIRONMENT DIVISION.
+		INPUT-OUTPUT SECTION.
+		FILE-CONTROL.
+
+		DATA DIVISION.
+		FILE SECTION.
+		WORKING-STORAGE SECTION.
+		01 CUST-DETAILS-IN.
+			03 CUST-ID		PIC		X(05).
+			03 CUST-NAME		PIC		X(10).
+			03 CUST-GENDER	PIC		X(10).
+
+		01 CUST-DETAILS-OUT.
+			03 CUST-ID		PIC		X(05)  VALUE SPACE.
+			03 CUST-TITLE		PIC		X(03)  VALUE SPACE.
+			03 CUST-NAME		PIC		X(10)  VALUE SPACE.
+			03 CUST-GENDER	PIC		X(10)  VALUE SPACE.
+
+		PROCEDURE DIVISION.
+		000-MAIN-PARA.
+S1			DISPLAY  'CUSTPGM1  STARTED'.
+
+S2			MOVE 	SPACE   TO	CUST-ID		OF CUST-DETAILS-IN
+								CUST-NAME		OF CUST-DETAILS-IN
+								CUST-GENDER	OF CUST-DETAILS-IN.
+
+S3			ACCEPT  CUST-ID OF CUST-DETAILS-IN
+			ACCEPT  CUST-NAME OF CUST-DETAILS-IN
+			ACCEPT  CUST-GENDER OF CUST-DETAILS-IN.								<< MALE						
+
+S4			IF  CUST-GENDER OF CUST-DETAILS-IN = 'MALE'						MALE = MALE (T)					MAIL = MALE (F)
+					MOVE  'MR'   TO   CUST-TITLE OF CUST-DETAILS-OUT				>> MR
+			END-IF.
+
+S5			IF  CUST-GENDER OF CUST-DETAILS-IN = 'FEMALE'						MALE = FEMALE (F)					MAIL = FEMALE (F)
+					MOVE  'MRs'  TO   CUST-TITLE OF CUST-DETAILS-OUT
+			END-IF.
+
+S6			MOVE   CUST-ID OF CUST-DETAILS-IN  TO
+							CUST-ID OF CUST-DETAILS-OUT
+			MOVE   CUST-NAME OF  CUST-DETAILS-IN TO
+							CUST-NAME OF CUST-DETAILS-OUT
+			MOVE   CUST-GENDER OF CUST-DETAILS-IN  TO
+							CUST-GENDER OF CUST-DETAILS-OUT.	
+			
+S7			DISPLAY  'CUSTOMER DETAILS WITH TITLE '   CUST-DETAILS-OUT.				MR ANIL
+S8			STOP RUN.
+
+-COMPILE THE PGM --> LOAD - 
+
+//JOBNAME  JOB NOTIFY=&SYSUID
+//STEP1   EXEC  PGM=CUSTPGM1
+//STEPLIB   DD  DSN=IBMUSER.T5.LOAD,DISP=SHR
+//SYSPRINT  DD  SYSOUT=*
+//SYSOUT    DD  SYSOUT=*
+//SYSIN   DD *
+C1234													C1236								C1237
+ANIL 													RANI									ANIL
+MALE														FEMALE								MAIL
+/*
+//				O/P:  C1234  MR  ANIL  MALE					O/P:   C1236 MRs RANI  FEMALE			O/P -> C1237      ANIL  MAIL
+
+	==> QUESTION ->  IF THIS PGM -CAN I USE THIS PGM FOR MY PRODCUTION: -
+
+PGM P1 >   CHECK EACH RECORD  (MALE - FEMALE ) -> 2 CONDITION
+
+		10 RECORD INPUT --->   PGM - 20 CONDITION 
+			1 MILLION 		PGM - 2 MILLION CONDITION
+
+	
+	PERFORMANCE	-> 	 1. POOR    2. GOOD   3. BEST		==> P1 ? POOR
+========================
+CUSTPGM2:
+		PROCEDURE DIVISION.
+		000-MAIN-PARA.
+			DISPLAY  'CUSTPGM1  STARTED'.
+
+			MOVE 	SPACE   TO	CUST-ID		OF CUST-DETAILS-IN
+								CUST-NAME		OF CUST-DETAILS-IN
+								CUST-GENDER	OF CUST-DETAILS-IN.
+
+			ACCEPT  CUST-ID OF CUST-DETAILS-IN
+			ACCEPT  CUST-NAME OF CUST-DETAILS-IN
+			ACCEPT  CUST-GENDER OF CUST-DETAILS-IN.								<< MALE					<< FEMALE	    	<< MAIL
+
+			IF  CUST-GENDER OF CUST-DETAILS-IN = 'MALE'						MALE = MALE =T				FEMALE = MALE   MAIL = MALE
+					MOVE  'MR'   TO   CUST-TITLE OF CUST-DETAILS-OUT				MR
+			ELSE
+					MOVE  'MRs'  TO   CUST-TITLE OF CUST-DETAILS-OUT											MRs			MRs
+			END-IF.
+
+			MOVE   CUST-ID OF CUST-DETAILS-IN  TO
+							CUST-ID OF CUST-DETAILS-OUT
+			MOVE   CUST-NAME OF  CUST-DETAILS-IN TO
+							CUST-NAME OF CUST-DETAILS-OUT
+			MOVE   CUST-GENDER OF CUST-DETAILS-IN  TO
+							CUST-GENDER OF CUST-DETAILS-OUT.	
+			
+			DISPLAY  'CUSTOMER DETAILS WITH TITLE '   CUST-DETAILS-OUT.
+			STOP RUN.
+
+-==> MALE  ->  MR ANIL			,,  FEMALE	 --> MRs RANI					MAIL -->   MRs ANIL
+
+PGM P2 ->    FOR EACH RECORD - IT CHECKS ONLY 1 CONDITION
+
+		10 RECORD -- 10 CHECK
+			1M	--  1 MILLION
+
+PERFORMANCE ->  P2	->		1. POOR		2.  GOOD		3. BEST		==>    BEST 
+
+
+				LOGIC vs PERFROMANCE  -->  CHOOSE ANY 1-->  LOGIC  - PERFORMANCE
+
+																		WHICH ONE U CHOOSE
+	P1 -->  2 CONDITION	-> PERFORMANCE -POOR		-> O/P -> NO TITLE			ANIL  -THIS IS UR STATEMENT
+	P2 -->  1 CONDITION	-> PERFORMANCE -BEST		-> O/P -> MRs ANIL			MRs ANIL -- THIS IS UR STATEMENT
+
+		
+CUSTPGM3:
+
+		PROCEDURE DIVISION.
+		000-MAIN-PARA.
+			DISPLAY  'CUSTPGM1  STARTED'.
+
+			MOVE 	SPACE   TO	CUST-ID		OF CUST-DETAILS-IN
+								CUST-NAME		OF CUST-DETAILS-IN
+								CUST-GENDER	OF CUST-DETAILS-IN.
+
+			ACCEPT  CUST-ID OF CUST-DETAILS-IN
+			ACCEPT  CUST-NAME OF CUST-DETAILS-IN
+			ACCEPT  CUST-GENDER OF CUST-DETAILS-IN.
+
+			IF  CUST-GENDER OF CUST-DETAILS-IN = 'MALE'
+					MOVE  'MR'   TO   CUST-TITLE OF CUST-DETAILS-OUT
+			ELSE
+			IF  CUST-GENDER OF CUST-DETAILS-IN = 'FEMALE'
+					MOVE  'MRs'  TO   CUST-TITLE OF CUST-DETAILS-OUT
+			ELSE
+				DISPLAY 'INVALID GENDER INPUT '   CUST-DETAILS-IN
+				CALL  WS-ABENDPGM
+			END-IF
+			END-IF.
+
+			MOVE   CUST-ID OF CUST-DETAILS-IN  TO
+							CUST-ID OF CUST-DETAILS-OUT
+			MOVE   CUST-NAME OF  CUST-DETAILS-IN TO
+							CUST-NAME OF CUST-DETAILS-OUT
+			MOVE   CUST-GENDER OF CUST-DETAILS-IN  TO
+							CUST-GENDER OF CUST-DETAILS-OUT.	
+			
+			DISPLAY  'CUSTOMER DETAILS WITH TITLE '   CUST-DETAILS-OUT.
+			STOP RUN.
+
+								LOGIC
+INPUT->1	-->  MALE  ->  MR ANIL
+	  2. =>  FEMALE ->  MRs RANI
+	  3. >   MAIL	-> 	-ERROR  ->  ABEND THE PGM
+
+
+	AS PER CUSTPGM3 -->  ALL MALE RECORD -.1 TIME		= ALL FEMALE -> 2 TIME CHECK
+
+		10 RECORD INPUT ->    4 MALE		--> 4 TIME
+							6 FEMALE		--> 12 TIME		=> 16 TIMES
+
+							6 MALE		=   6 TIME
+							4 FEMALE		=   8 TIME		==> 14 TIMES
+
+	
+	P1 ->  20 CONDITION			--> POOR
+	  P3 ->  14-16 TIMES			--> GOOD
+	P2 >   10 CONDITION			--> BEST
+
+
+	100 STUDENT		--> 90 PASSED			-  90 TIMES
+					    10 FAILED			-  20 TIMES		==> 110 CHECK
+
+					->	10 FAILED		--> 	10 TIME
+					->   90 PASSED	--> 180				==> 190 CHECK
+
+
+
+
+

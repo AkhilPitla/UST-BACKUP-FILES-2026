@@ -1,0 +1,157 @@
+COBOL (Common Business Oriented Language) – 12-15 sessions
+--------
+Intro COBOL Program Structure          -              Division, Section & Paragraph					-- DONE	
+Variable Declarations                  -              Level Numbers, PIC clause, Data types & Size	-- DONE
+Input-Output & Arithmetic              -              VALUE CLAUSE, Accept & Display - Compute		-- DONE
+Data Movement Verbs                    -              Simple Move, Move with Of clause, Group Move & CORR	
+Conditional Statements                 -              IF & Evaluate Statement – Continue & Next Sentence  
+Control Sequence Verbs                 -              Perform ,STOP RUN, GOBACK, EXIT, EXIT PROGRAM, GOTO 
+File Handling                          -              OPEN, READ, WRITE, REWRITE, DELETE & CLOSE
+Memory Saving                          -              Usage Clause, 88 Level Number, Redefines & Renames 66 LEVEL
+Array-Occurs table                     -              Search & Search All - PERFORM VARYING
+Sub-Program                            -              CALL Statement                (Static & Dynamic Call)
+String Handling Verbs                  -              String, Unstring, Inspect & Referential
+=============================================================================================================
+1. DISPLAY PGM    2. ADDPGM01 -ABEND   3. CLAIM DATA 10 VARIABLE.    4. CUSTPGM3 
+=============================================================================================================
+COBOL CLASS 08:-
+--------------------------
+
+PERFORM --		1. SIMPLE PERFORM  - 1 TIME
+				2. N TIMES PERFORM -> FIXED LOOP
+				3. UNTIL CONDITION -> COND-BASED -VARYING LOOP
+				4. PERFORM VARYING -> LATER
+				5. PERFORM THRU				-->USED TO EXECUTE MULTIPLE PARAGRAPHS THOGETHER.
+
+
+EX:		EXECUTE ALL PARA 1 BY 1..
+
+	OPTION-1		PERFORM X-PARA.
+			 	SX
+				PERFORM A-PARA.
+				PERFORM Z-PARA.
+
+	OPTION-2		PERFORM  X-PARA  THRU  Z-PARA.		S1,S2 -S3,S4 - S5,S6
+				S7
+
+
+	X-PARA.
+	  S1.
+	  S2.
+
+	A-PARA.
+	  S3
+	  S4.
+
+	Z-PARA.
+	  S5
+	  S6.
+
+
+PROJECT POINT:		-> PGM ->  PARA 2 KINDS		1. PROCESS-LOGIC
+											2. EXIT
+
+					PERFORM 1000-PARA-NAME  THRU   1000-EXIT.	
+					S4
+
+		1000-PARA-NAME.
+			S1
+			S2
+			S3.
+
+		1000-EXIT.  EXIT.		END OF THE PARAGRAPHS   -MOSTLY USED TO SKIP THE PROCESS LOGIN IN 1000-PARA-NAME.
+===
+HOW TO CODE A PROJECT STYLE PROGRAM::
+-----------------
+
+		1. TOP-DOWN APPRAOCH							--< 1. MAIN -> CONTROLER    2. DOWN-PROCESS PARA ->CONTROLLED BY MAIN
+		2. MODULAR CODING/PARAGRAPHS CODING.		--> SPLIT A BIG LOGIC -INTO MULTIPLE PARAGRAPHS.
+
+
+	PROCEDURE DIVISION.
+	0000-MAIN-PARA.
+		DISPLAY  'PGMNAME STARTED'.
+
+		PERFORM  1000-INITIALIZE-PARA   THRU 1000-EXIT.
+		PERFORM  2000-GET-INPUT-PARA    THRU 2000-EXIT.			GET ONLY 1ST RECORD
+		PERFORM  3000-PROCESS-PARA      TRHU 3000-EXIT
+								UNTIL END-OF-INPUT = 'YES'.   COND TO EXIT THE LOOP WHEN ALL INPUT ARE PROCESSED.
+
+		CLOSE THE FILES.
+		DISPLAY  'TOTAL INPUT RECORD  '   WS-IN-REC-CNT.
+		DISPLAY  'TOTAL OUTPUT RECORD '   WS-OT-REC-CNT.
+		STOP RUN.
+
+	1000-INITIALIZE-PARA.			
+			1. INITILIZE ALL NUMBERIC VARA , ALP-NUMERIC   ==MOVE
+			2. SET ON/OFF OF THE SWTICH VARIBALE						--> T/F - Y/N - ON/OFF  0/1
+			3. GET THE SYSTEM / REQUIRED DATES 
+			4. OPEN THE FILES - AS REQUIRED
+			5. BUILD THE OCCURS TABLES(LOOK-UP**)
+			6. GET 1ST RECORD HERE ONLY..			-- DUPLICATE LOGIC  (SOME DEVELOPER )
+
+	1000-EXIT. EXIT.
+
+	2000-GET-INPUT-PARA.
+		1.   READ FILE
+		2.   INCRASE THE INPUT VARIBALE COUNTER.
+
+	2000-EXIT.EXIT.
+
+	3000-PROCESS-PARA.
+			1. PERFORM  3100-AUDIT-PARA THRU 3100-EXIT	
+		----	
+			2. PERFORM  3200-LOGIC-PARA THRU 3200-EXIT
+			3. PERFORM  3300-CAL-PARA   THRU 3300-EXIT
+		---
+			4. PERFORM  3400-MOVE-IN-OUT THRU 3400-EXIT
+			5. PERFORM  3500-SEND-OUTPUT THRU 3500-EXIT.
+		---
+			6. PERFORM  2000-GET-INPUT-PARA  THRU 2000-EXIT
+
+	3000-EXIT.  EXIT.
+
+	3200-LOGIC-PARA.
+			PERFORM   3210-CHECK-FLD1-PARA  THRU 3210-EXIT
+			PERFORM   3220-CHECK-FLD2-PARA  THRU 3220-EXIT
+
+ABOVE POINT -DEVELOPER  --> BELOW -1 POINT -> ANALYST ->SUPT 
+
+	FOLLOW THE NUMBERS..		--> JOB -ABEND -> SPOOL -> SYSOUT ->   ERROR IN 3320-CHK-FL-PARA 
+
+		1. 3320
+
+0000-MAIN -->  1000,
+			 2000,
+			 3000  -- 3100
+					 3200
+					 3300 ---  3310-
+							  3320-   ABEND HERE	
+									3321
+									3322
+										- 3222-1000
+
+0000 - 3000 - 3300 - 3320	
+============================================
+
+CODE A PGM:		--> CREDIT CARD PROGRAM
+
+				1. ACCEPT THE MULTIPLE REC AS INPUT
+					2.  A. AUDIT THE DATA ->  1. CHECK IF THE VAIRBALE/INPUT ARE GIVEN OR NOT
+					    B. REMOVE THE DUPLICATE'S
+					    C. CAL ->  DISPLAY ONLY THOSE CARD -WHOSE CARD DUE AMT -IS > 75 % OF CARD-LIMIT
+															10000(C-LIMIT) -> 5000 DUE AMT -> NO DISPLAY
+																		->  8000 DUE AMT -> DISPLAY
+				3. IF VALID DATA -> OUTPUT
+
+	VARIABLE ->   1. DATA VARIBALE		-- EASY - INPUT FILE - DEFINE THE VARIABLE
+				2. LOGIC VARIBALE	--  DEVELOPER SKILL
+
+						1. LOOPING VARIBALE
+						2. VALIDATION SWTICH 
+						3. INPUT COUNT  - OUTPUT COUNT 
+						4. DATE VARIABLE
+						5. HOLD DATA VARIBALE
+						6. MORE ..
+
+	---

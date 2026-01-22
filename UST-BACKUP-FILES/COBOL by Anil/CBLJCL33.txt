@@ -1,0 +1,13 @@
+//IBMUSERX JOB NOTIFY=&SYSUID                                           00010000
+//STEP1 EXEC PGM=CBLPGM33                                               00020000
+//STEPLIB  DD DSN=IBMUSER.E5.LOAD,DISP=SHR                              00030000
+//SYSOUT   DD SYSOUT=*                                                  00040000
+//SYSPRINT DD SYSOUT=*                                                  00050000
+//LBDDIN01 DD DSN=IBMUSER.E5.LAB.FILE,DISP=SHR                          00060000
+//LBDDIN02 DD DSN=IBMUSER.E5.WAG.FILE,DISP=SHR                          00070000
+//LBDDOT01 DD DSN=IBMUSER.E5.PAY.FIL2,DISP=(NEW,CATLG,DELETE),          00080002
+//      UNIT=3390,VOL=SER=S7SYS1,                                       00090000
+//      SPACE=(TRK,(1,1),RLSE),                                         00100000
+//      DCB=(DSORG=PS,LRECL=24,RECFM=FB,BLKSIZE=0)                      00110000
+//                                                                      00120000
+

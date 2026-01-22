@@ -1,0 +1,224 @@
+COBOL (Common Business Oriented Language) – 12-15 sessions
+-----
+Intro COBOL Program Structure          -              Division, Section & Paragraph					-- DONE	
+Variable Declarations                  -              Level Numbers, PIC clause, Data types & Size		
+Input-Output & Arithmetic              -              VALUE CLAUSE, Accept & Display - Compute		
+Data Movement Verbs                    -              Simple Move, Move with Of clause, Group Move & CORR	
+Conditional Statements                 -              IF & Evaluate Statement – Continue & Next Sentence  
+Control Sequence Verbs                 -              Perform ,STOP RUN, GOBACK, EXIT, EXIT PROGRAM, GOTO 
+File Handling                          -              OPEN, READ, WRITE, REWRITE, DELETE & CLOSE
+Memory Saving                          -              Usage Clause, 88 Level Number, Redefines & Renames 66 LEVEL
+Array-Occurs table                     -              Search & Search All - PERFORM VARYING
+Sub-Program                            -              CALL Statement                (Static & Dynamic Call)
+String Handling Verbs                  -              String, Unstring, Inspect & Referential
+=============================================================================================================
+1. DISPLAY PGM
+=============================================================================================================
+COBOL CLASS 03:- INPUT-OUTPUT STATEMENT:-
+================
+
+DEVELOPER:		1. CODE THE PGM		2. COMPILE		3. CODE RUNJCL + EXECUTE
+
+	> CODE THE PGM:	>STEP		1. GET THE DATA AS INPUT
+								2.		-APPLY THE BUINESS LOGIC + CONDITION + CAL
+								3. SEND THE DATA AS OUTPUT
+
+1. GET THE DATA INTO THE COBOL PGM:		1. DEFINE THE VARIBALE  --> TEMP MEMORY ALLOCATION IN THE PGM , STORE UR DATA
+														 --> LEVEL NUMBER + VARIBALE-NAME + DATA-TYPE
+									2. INTIALIZE THE VARIBALE			--> VALUE -SPACE/ZERO..
+									3. GET THE DATA INTO THE VARIBALE.
+
+	--> 1. INTIIALIZING THE VARIBALE		--> VALUE
+	--> 2. INPUT-OUTPUT STATEMENT		--> ACCEPT & DISPLAY
+==>
+INIITLAIZE THE COBOL VARIBALE:-	 
+
+	2 REASON:		1.  WHEN UR PGM STARTS 1ST TIME -> ALLOCATE THE MEMORY SPACE -. WHICH WILL ALREADY HAVE PREVIOUS PGM DATA
+
+						WE NEED TO REMOVE THOSE UNKNOW VALUE  - INITIALIZING THE VARIBALE.
+
+				2. WHEN WE PROCESS DATA -> WE DO ON MULTIPLE RECORD  
+					
+						U GOT 1ST RECORD -> VARIBALE -> PROCESS -> SEND IT
+						U SECOND RECORD  -> REMOVE THE PREVIOUS VALUE -> START OVER A NEW MEMORY
+
+	INITILIZING CAN BE DONE IN 2 WAYS:		1. VALUE CLAUSE				--> DATA DIVISION -> DECLARING THE VARIBALE.  <<1ST VALUE
+										2. MOVE/INITIALIZE KEYWORD		--> PROCEDURE DIVISION
+
+
+VALUE CLAUSE :  IS USED TO INITIALIZE THE VAIABLE -WITH A DEFAULT VALUE.
+				-> PGM STARTS - SYSTEM ALLOCATE MEMORY SPACE -> DEFAULT VALUE WILL BE ASSINED.
+
+		>> NUMERIC DATA		->  01  VAR-A		PIC		9(03)  VALUE  ZERO.		<< FIGURTIVE CONSTANT	
+								01  VAR-B		PIC		9(03)  VALUE  100.			>> NUM CONSTANT.
+		
+		>> ALP-NUM			-> 	01  VAR-A		PIC		X(03)	VALUE  SPACE.
+							->	01  VAR-B		PIC		X(04)	VALUE 'ANIL'.		>> ALP-NUMERIC 
+
+				-> IS COBOL LANG -> CASE SENTITIVE ?? !!!
+
+						DISPLAY -- display -> CONVERTING INTO  'DISPLAY'   > OPTION CAPS ON << ALWAYS ACTIVE
+
+						'Error in claim data'  < constant   ->  CAPS OFF
+
+								'A' is not euqal 'a'  --> 
+
+		>> SWTICH VARIBALE:	 DEVELOPER LOGIC VAIRBALE..
+							
+			ON/OFF  - TRUE/FALSE (T/F) ->  0/1  ->  YES/NO (Y/N)
+
+				01  WS-SWITCH-VARIBALE			PIC		X(01)   VALUE SPACE.
+
+
+		>> HARD CODED DATA VAIRBALE***:
+
+				HOW THE PROJECT IS PREPARED?? -> 90% OF THE DATA IS CREATED BY BUSINESS USER/CUSTOMER 
+											-> 10% DATA COME FROM PGM
+
+					APPLICATION FOR CLAIM AS A CUSTOMER -> DETAILS?   1. POLICY NUMBER  2. NAME ADRESS 3. CLAIM AMT  << CUSTOMER DATA
+																	1. CLAIM-STATUS??
+
+				01  WS-CLAIM-STATUS		PIC	X(10)  VALUE  'APPROVED'.
+
+
+==> INPUT-OUTPUT STATEMENT*:-
+
+
+	WAYS TO GET THE DATA AS INPUT -> COBOL PGM VARIBALE:
+
+			1. VALUE						-> WITHIN THE PGM -CONSTANT INPUT
+			2. ACCEPT STATEMENT			-> JCL -> DD ->//SYSIN DD *
+			3. READ STATEMENT				-> FILE 
+			4. SELECT QUERY -SQL			-> DB2 TABLE
+			5. RECEVIE COMMAND				-> CICS -SCREEN
+
+	WAYS  TO SEND THE DATA AS OUTPUT -> 
+
+			1. DISPLAY				->  SPOOL -> TEMP SPACE 
+			2. WRITE STATEMENT			->  FILE
+			3. INSERT/UPDATE -SQL		-> TABLE 
+			4. SEND COMMAND			-> CICS SCREEN
+
+==> TODAY:
+
+ACCEPT  -> DISPLAY::-
+---
+
+ACCEPT STATEMENT:    USED TO GET AN INPUT DATA TO THE VAIRBALE.
+				WHEN U CODE ANY ACCEPT STATEMENT - THE INPUT VALUE MUST BE PASSED THRU JCL
+
+	SYNTAX:
+				ACCEPT  VARIABLE-NAME-1.				EX:		ACCEPT CUST-NAME
+				ACCEPT  VARIABLE-NAME-2.						ACCEPT ACCT-BAL
+
+	IN RUN JCL**
+				//SYSIN DD *								//SYSIN DD *
+				INPUT-VAL-1								ANIL KUMAR
+				INPUT-VAL-2								??			 9(03) --> 123 , 
+				/*										/*					  12 -> INVLAID -> 012  <VALID
+				//															  1  -> INVALID -> 001  >VALID
+			
+																	9(3)V9(02) -> 1. 123.45		--> INVALID  (S0C7)
+																				2. 12345	-> VALID DATA
+
+																	S9(03)	 ->  1. +123		==> INVALID
+																				 2.  123		==? VAILD
+
+===> ABOVE IS BOOK POINT <<== ==>BELOW IS PROJECT POINT <===
+
+APPLICATION-A:	-> 100 PGM => OUT OF THESE 100 PGM -> 3-5 PGM USE ACCEPT
+
+	-> PGM -> 2 KIND OF INPUT		1. PROJECT-PROD DATA INPUT		--> ALL SALES DATA FILE
+								2. DEVELOPER INPUT			--> COUNTRY NAME , BRANCH CODE , Y/N , DATE    -BUILDING THE LOGIC
+
+ EX: -> USER >  ANIL IS DEVELOPER -.>>  TO CREATE A  MONTHLY SALES REPORT FOR COUNTRY OF CANADA
+
+
+		ANIL -> CODED A NEW COBOL:P1	1. INPUT ->  USED A FILE OF ALL SALES DETAILS OF ALL COUNTRY 
+										2. LOGIC
+												CONDITION -> IF COUNTRY-NAME = 'CANADA'
+									3. OUTPUT -> CREATE THE REPORT.
+
+				USER CHECK THE REPORT -> HAPPY -> MOVE PRODUCTION..
+
+	-> ANOTHER USER -->  I NEED THE SIMILAR REPORT -> 'INDIA'
+
+		
+	DEV-1	-->  TOOK THE PGM P1  -> COPIED THE PGM -> P2 -> IN THE PGM -LOGIC 
+
+							IF COUNTRY-NAME = 'INDIA'  -> OUTPUT
+
+		--
+	DEV-2	-->	 USED THE SAME  P1  > MADE A CHANGE IN THE LOGIC AS BELOW..
+
+							ACCEPT WS-COUNTRY-NAME.
+							IF COUNTRY-NAME  =  WS-COUNTRY-NAME
+									-> OUTPUT
+
+				//SYSIN  DD *
+				INDIA
+				/*
+				//SYSIN  DD *
+				CANADA
+				/*
+				//SYSIN  DD *
+				US
+				/*
+	
+==>
+DISPLAY STATEMENT:-
+				1. USED TO PASS A MESSAGE/CONSTANT  OR  DATA OF A VAIRBALE  -TO SPOOL
+				2. THE MESS/VALUE => STORED IN  DD NAME  'SYSOUT'
+
+	SYNTAX:		DISPLAY  ' MESSAGE  '    < CONSTANT
+				DISPLAY  VARIABLE-NAME		-->   SYSTEM WILL PRINT VALUE THAT WAS STROED IN THE MEMORY
+				DISPLAY  'MESSAGE '  VAIRBALE-NAME
+
+
+			DISPLAY  'TOTAL IS '			> O/P  SYSOUT ->  TOTAL IS
+			DISPLAY  CUST-NAME-VAR			>O/P   SYSOUT ->  ANIL KUMAR
+
+			DISPLAY  'CUSTOMER NAME IS'   CUST-NAME.		O/P		-> CUSTOMER NAME IS  ANIL KUMAR
+
+==ABOVE IS BOOK POINT <=    ==> BELOW IS PROJECT POINT <==
+
+APPLICATION-A	-->  100 PGM   -OUT OF THESE 100 PGM -> 100 PGM USE IT.
+
+		DISPLAY STATEMENT -> 1. IS NOT USED TO DISPLAY THE PROJECT DATA  (PUT THEM IN FILE/TABLE)
+
+
+
+EX;		> ANIL IS SUPT ROLE
+
+			ON A DAY ->  JOB J1 -> ABEND (ABNORMAL END-FAILED)
+
+					SPOOL -> JOB J1 ->  STEP3-P1 ABENDED
+																									HOW LONG
+			ANALYSIS		1. TO CHECK 3000 LINE OF PGM -FIND WHERE IS ABEND HAPPENED						?? MANY HOURS - DAYS
+						2. TO CHECK MILLION RECORD FILE -> FIND WHICH RECORD IS CAUSING THE ISSUE			?? NOT POSSIABLE
+
+		IN THE SUPT -> SKILL + TIME  -> ABEND -> 2-4HR (SLA-RULES)
+
+	-> DEVELOPER:		-> WHEN HE WANT TO ABEND THE PGM
+
+			1.CLUES:
+					DISPLAY  'ERROR IN  2000-PARA'
+					DISPLAY  'ERROR REASON CODE '   ABEND-CODE
+					DISPLAY  'LAST RECORD IN PROCESS IS'   ACCT-NUMBER
+
+																									HOW LONG
+			ANALYSIS		1. TO CHECK 3000 LINE OF PGM -FIND WHERE IS ABEND HAPPENED						?? 1MIN
+						2. TO CHECK MILLION RECORD FILE -> FIND WHICH RECORD IS CAUSING THE ISSUE			?? 1 MIN
+
+
+			2. AUDIT DISPLAY
+							PROCEDURE DIVISION.
+							000-MAIN-PARA.
+									DISPLAY 'PGMNAME  STARTED'.
+
+									DISPLAY  'TOTAL INPUT RECORD COUNT '  WS-IN-REC-CNT.
+								    	DISPLAY  'TOTAL OUTPUT RECORD COUNT '  WS-OT-REC-CNT.
+									STOP RUN.
+
+
+

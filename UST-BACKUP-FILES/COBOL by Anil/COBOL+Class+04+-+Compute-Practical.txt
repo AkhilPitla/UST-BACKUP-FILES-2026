@@ -1,0 +1,117 @@
+COBOL (Common Business Oriented Language) – 12-15 sessions
+-----
+Intro COBOL Program Structure          -              Division, Section & Paragraph					-- DONE	
+Variable Declarations                  -              Level Numbers, PIC clause, Data types & Size		
+Input-Output & Arithmetic              -              VALUE CLAUSE, Accept & Display - Compute		
+Data Movement Verbs                    -              Simple Move, Move with Of clause, Group Move & CORR	
+Conditional Statements                 -              IF & Evaluate Statement – Continue & Next Sentence  
+Control Sequence Verbs                 -              Perform ,STOP RUN, GOBACK, EXIT, EXIT PROGRAM, GOTO 
+File Handling                          -              OPEN, READ, WRITE, REWRITE, DELETE & CLOSE
+Memory Saving                          -              Usage Clause, 88 Level Number, Redefines & Renames 66 LEVEL
+Array-Occurs table                     -              Search & Search All - PERFORM VARYING
+Sub-Program                            -              CALL Statement                (Static & Dynamic Call)
+String Handling Verbs                  -              String, Unstring, Inspect & Referential
+=============================================================================================================
+1. DISPLAY PGM    2. ADDPGM01 -ABEND
+=============================================================================================================
+COBOL CLASS 04:-
+--------------------
+PRACTICAL IN MAINFRAME -->   DIVISION - SECTION - PARAGRAPHS -- VARIABLE -- VALUE -- ACCEPT -- DISPLAY -(COMPILER SETUP)
+
+==> LETS CODE A SIMPLE PGM ->  JUST TO ADD 2 NUMBER - DISPLAY THE RESULT.
+
+			10 + 20 => 30
+
+	--> 1000/2000 LINE OF PGM -> CODE  AS FRESHER/NEW DEVE ->  I WILL MAKE ERROR
+						  -> CODE   AS EXP /EXPERT		-> I WILL MAKE ERROR
+
+COMPILE -> PGM -> MAXCC=8/12 	-> ERROR -> HOW TO SOLVE THE ERROR
+
+		OPTION	1. GOTO PGM , CHECK LINE BY LINE -> FIND MISTAKE -- CORRECT THEM - RE-COMPILER			-- NEVER DO THIS..
+				2. GOTO SPOOL -> CHECK THE SYSPRINT - SEE THE MISTAKE - CORRECT THEM - RE-COMPILER		-- ALWAYS..
+	
+		HOW TO GOTO SPOOL /NAVIGATE FAST.
+				1. START COMMAND - TO OPEN NEW SESSION  ,,,  USE =F9 - SWAP B/W SCREEN
+
+				COMPILER ERROR -> 	 	-I  > INFORMATIVE -> IGNORE
+									-W  > WARNING    -> IGNORE
+									-E  > ERROR
+									-S  > SEVER ERROR
+				
+		IGYDS1082-E A period was required.		--> DOT IS MISSING IN PREVIOUS/BEFORE STATEMENT
+		IGYPS2010-E Procedure-name "000-MAIN-PARA" was found in area "B" 	-->
+		IGYPS2121-S "TOTLA" was not defined as a data-name. 		--> VARIBALE IS NOT FOUND   1. SPELLING MISTAKE   2. U FORGOT DEFINE.
+
+					8-11 > AREA=A => DIVISION ,SECTION , PARA
+					12-72 > AREA-B -> STATEMENT.
+
+2ND POINT**
+JCL ERROR *(COMPILER JOB , RUN JCL JOB) --> ERROR ->   'JCL ERROR'		--> SPOOL -> CHECK - JESYSMSG DD LIB
+
+3RD POINT**
+				PGM   & DATA -> WHAT WILL BE CHANGING DAILY  -> DATA
+
+-ADDPGM01 ->  I HAVE ADDED  -> 10,20 > 30
+		NOW -> ADD - 30,40				1. EDIT THE PGM  2. COMPILE   3. EXECUTE   4. SEE THE RESULT.
+		NOW -> ADD - 25 45				
+
+		=AM I DOING IT CORRECT  ->   NO -->  WE CANNOT EDIT THE PGM , EACH TIME DATA CHANGES.
+
+
+			-> THE PGM  & DATA SHOULD BE SEPERATED..
+
+4TH POINT -MAIN POINT:-
+---
+
+		NUM1   PIC  9(02)	 00-99		> 50
+		NUM2   PIC  9(02)	 00-99		> 50
+		TOTAL  PIC  9(02)  00-99	>   100		-2 DIGIT ARE ALLOWED -> NUMERIC -> RIGHT 	1-	00
+
+	=ANIL IS SUPT --> APPLICATION -A ->  DAILY  - 500 JOB WILL EXECUTE (NIGHTLY BATCH CYCLE)
+
+				DAY-1 -> ALL 500 JOB -> MAXCC=00  ->  WILL ANIL OPEN ANY JOB LOGS? --> NO
+				DAY-2 => ALL 500 JOB -> MAXCC=00				OPEN??				  NO
+					-
+				DAY-X	-> 1 JOB FAILED , 499 ARE SUCCESFUL		->    WILL OPEN THE LOG ??  YES..
+
+		--> ABOVE -> ANIL WILL OPEN THE LOG'S ONLY WHEN THE JOB FAILED
+
+	COBOL ->  CANNOT SAY ERROR -> WHEN DATA IS GETTING TRUCATED..
+
+==> ADDITION ->  I WILL TELL U 3 SOLUTION  -> CHOOSE THE BEST OPTION..
+
+		1. DATA IS TRUCATED - 
+		2.  MAXCC=00 -- THIS IS ALSO AN ISSUE.
+
+ON SIZE ERROR
+		1.   DISPLAY..					    > DISPLAY  'ERROR IN COMPUTE'	>>  SHALL WE USE THIS OPTION?  	NO.NO,NO
+		2.   RETURN-CODE  (WE DONT USE PROJECT)	>  MOVE   3200  TO RETURN-CODE	>>  SHALL WE USE THIS OPTION?	YES..
+		3.	ABEND THE PGM**
+								01  WS-ABENDPGM   PIC   X(08)   VALUE  'ABENDPGM'.
+								CALL WS-ABENDPGM.
+
+
+
+	Q:		PGM ->
+						S1
+						S2
+						S3
+						S4	--> DATA PROCESS -> DATA GOT CORRUPTED.  ?  SHALL I CONTINUE THE PROCESS - EXECUTE S5,S10???
+						...
+						S10
+					
+
+		PGM ->     STOP RUN -> SUCCESSFUL EXECUTION
+				  ABEND THE PGM -SOME TIMES  --> DATA ISSUE
+
+
+ -->  A --> +1		B  ->  +2 	--> A + B ==> C  = +3
+
+		S9(02)  -> 20	--DISPLAY 	-> SPOOL  --> NOT SHOW  =>  +20
+												SHOW  ->  2{		{ +0
+				  21										 2A
+				  22										 2B
+
+			S9(02) -> HOW MANY BYTES ALLOCATED? >   2 BYTES
+
+					+33		-->  3C	

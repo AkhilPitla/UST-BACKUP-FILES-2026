@@ -1,0 +1,11 @@
+//IBMUSERX  JOB NOTIFY=&SYSUID                                          00010000
+//STEP1   EXEC  PGM=ADDPGM01                                            00020000
+//STEPLIB   DD  DSN=IBMUSER.T5.LOAD,DISP=SHR                            00030000
+//SYSPRINT  DD  SYSOUT=*                                                00040000
+//SYSOUT    DD  SYSOUT=*                                                00050000
+//SYSIN  DD *                                                           00060001
+20                                                                      00070002
+30                                                                      00080002
+/*                                                                      00090001
+//                                                                      00100001
+

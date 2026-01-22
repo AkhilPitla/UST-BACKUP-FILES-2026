@@ -1,0 +1,189 @@
+COBOL (Common Business Oriented Language) – 12-15 sessions
+-----
+Intro COBOL Program Structure          -              Division, Section & Paragraph					-- DONE	
+Variable Declarations                  -              Level Numbers, PIC clause, Data types & Size		
+Input-Output & Arithmetic              -              VALUE CLAUSE, Accept & Display - Compute		
+Data Movement Verbs                    -              Simple Move, Move with Of clause, Group Move & CORR	
+Conditional Statements                 -              IF & Evaluate Statement – Continue & Next Sentence  
+Control Sequence Verbs                 -              Perform ,STOP RUN, GOBACK, EXIT, EXIT PROGRAM, GOTO 
+File Handling                          -              OPEN, READ, WRITE, REWRITE, DELETE & CLOSE
+Memory Saving                          -              Usage Clause, 88 Level Number, Redefines & Renames 66 LEVEL
+Array-Occurs table                     -              Search & Search All - PERFORM VARYING
+Sub-Program                            -              CALL Statement                (Static & Dynamic Call)
+String Handling Verbs                  -              String, Unstring, Inspect & Referential
+=============================================================================================================
+1. DISPLAY PGM    2. ADDPGM01 -ABEND   3. CLAIM DATA 10 VARIABLE.
+=============================================================================================================
+COBOL CLASS 05:-
+============================
+
+	2 POINTS  - I WANT SHOW 2 POINT : 	1. HOW TO COMPILE A PGM IN PROJECT -- USING -TOOL ->  MAKE CHANGES - F3 -ENTER - SUBMIT COMPILE JOB
+									2.  3 STATEMENT -  MOVE IF PERFORM
+
+	PROJECT - PGM -> 	APPLICATION-A :   ASSUME -> U HAVE 100 PGM -> AVG -> 1000-3000
+
+					LESS THAN 10 <  ABOVE 3000 LINES
+					LES THAN 15 <  BELOW 1000 LINE
+				----		
+					75 PGM ->  B/W  >1000   <3000
+
+	COBOL LANG --> 	WE HAVE 10-15 STATEMENT TO USE (ACCEPT , DISPLAY..COMPUTE)
+
+	WE HAVE 15 STATEMENT -- HOW TO CODE  1000 LINES OF PGM		= REPETITION OF THE STATEMENT
+
+			1 STATEMENT -> 100 TIMES -> 100 LINE OF CODE
+			15 STATR	--->  100 TIME  -> 1500 LINES OF CODE.
+
+OUT OF 15 STATEMENT -> 3 STATEMENT MAKE THE 75% OF THE PGM
+
+			1. MOVE    2. IF STATEMENT  3.  PERFORM
+================================================================================================
+Data Movement Verbs                    -              Simple Move, Move with Of clause, Group Move & CORR	
+
+MOVE  -->   USED TO PASS THE DATA TO A VARIABLE..
+
+		> PASS -> CONSTANT TO A VAIRBALE 	->  MOVE   10   TO VARA.
+		> PASS -> VARIABALE TO ANOTHER VARIABLE >  MOVE  VARA  TO  VAR-B.
+
+EX:		MOVE  A  TO B.		A - 10 , B- 20  ---AFTER MOVE --  A-10, B-10
+							A - 12 , B- 03  ---AFTER MOVE --  A-12, B-12
+
+==>
+WHY DO WE USE MOVE IN MY PGM:
+
+	1. INITILIZE THE VARIALE IN PROCEDURE DIVISION
+	
+		-> MOVE 		 NUMERIC DATA		-> MOVE  ZERO   TO VARA.
+						ALP-NUM		-> MOVE  SPACE  TO VARB.
+					SWTCIH VARI		-> MOVE 'Y'    TO  VARC.  --> MOVE  TRUE  TO VARX.
+
+
+	2. MOVING THE DATA  B/W  INPUT - OUTPUT VARIABLE.
+
+		DATA PROCESSING ->   WE WILL DEFINE VARIBALE -> INPUT
+							AND ALOS WE DEFINE VAIRBALE -> OUTPUT
+
+	INPUT -FILE->  -> GET THE DATA -> PGM (STORE IN INPUT VARIABLE <<APPLY BUSINESS RULES>> --> OUTPUT VARIABLE ))SEND -- FILE
+
+
+==> BEHAVIOURS..:  MOVE??
+
+	NUMEIRC DATA ->  RIGHT JUSTIFICATION
+
+	EX:
+			MOVE 	100		TO		VAR-A.		PIC	9(03).  NO ISSUE ->	100
+			MOVE		100		TO		VAR-A.		PIC 	9(04).  NO ISSUE ->	0100
+			MOVE		100		TO		VAR-A.		PIC	9(02).	DATA TRUCATION	-> 1-  00
+
+
+	ALP-NUMERIC DATA :  LEFT JUSTIFICATION
+
+	EX:
+			MOVE 	'ANIL'	TO		VAR-B.		PIC	X(04).	NO ISSUE -> ANIL
+			MOVE		'ANIL'	TO		VAR-B.		PIC	X(05).	NO ISSUE => ANILb    b - BLANK SPACE
+			MOVE		'ANIL'	TO		VAR-B.		PIC	X(03).	DATA TRUCATED >   ANI - L 
+
+
+	DECIMAL ->  POINT JUSTICATION
+	EX:
+
+			MOVE   123.456		TO		VARC.		PIC	  9(02)V9(02).		O/P ->  23.45
+
+
+	>> HOW TO HANDLE DATA TURCATION OVER MOVE STATEMENT:-  1 WAYS -> GIVE REQUIRED/MORE SPACE TO TARGET VARIABLE.
+						
+		ON SIZE ERROR -> ONLY FOR AIRTHEMETIC OPERATION -> COMPUTE , ADD , SUB
+---		
+==> TYPES OF MOVE STATEMENT
+---
+1. SIMPLE MOVE		--> VAIRABLE SHOULD BE UNIQUE (SRC VARA NAME - TARGET VAR NAME -SHOULD BE DIFF)
+
+ VALID EX:		MOVE  A  TO  B.
+				MOVE 10  TO A.
+				MOVE SPACE TO  A, B, C.
+				MOVE  10  TO A,B,C.
+
+ INVALID EX:		MOVE   A   TO A.		=ERROR IN COMPILATION.
+
+ VARA-  9(03).
+ VARB-  X(03).								VALID ?
+				1. MOVE  VARA   TO  VARB.		 YES
+				2. MOVE  VARB   TO  VARA.		 YES
+	
+	CHECK THE DATA -> GOOD AND BAD
+	
+				VARA -> 123	->  MOVE VARA  TO VARB.  VALID.
+				VARA -> 1.2 ?? NO (IF U HAVE)  -> MOVE  VARA  TO VARB --> VALID
+
+				VARB -> 123	-> MOVE  VARB  TO VARA.	 VALID
+				VARB -> 1.2?? YES  -> MOVE   VARB  TO  VARA -> ABEND S0C7 -> BAD DATA TO NUMERIC
+
+
+2. GROUP MOVE:
+				01 CALIM-DETAILS-IN.					01 CLAIM-DETAILS-OUT.
+					03 CLAIM-NUMBER						03 CLAIM-NUMBER
+					03 CLAIM-AMT							03 CLAIM-AMT
+
+		> MOVE THE DATA B/W 2 GROUP:> THEY MUST IDENTICAL GROUP..
+							
+						1. SAME NUM OF VAIRBALE
+						2. SAME SEQ 
+						3. SAME TYPE & SIZE
+
+			EX:  MOVE   CLAIM-DETAILS-IN 		TO CLAIM-DETAILS-OUT.
+
+		> GROUP -CORR MOVE  -> USED WHEN THE GROUP VARIBALE SEQ IS NOT MATCHING..
+
+			01  DATE-YMD.				01  DATE-DMY.
+				03 YYYY  					 DD
+				03 MM					 MM
+				03 DD					 YYYY
+
+			GROUP MOVE  ->  MOVE  DATE-YMD  TO DATE-DMY.		> WRONG MOVE 
+			GROUP + CORR ->  MOVE  DATA-YMD CORR TO DATE-DMY.	-->  MATCH MOVE ->  DD-DD , MM-MM, YYYY-YYYY
+
+	>> GROUP/CORR MOVE ARE NOT PREFFERED IN THE PROJECT.
+
+3.
+MOVE WITH OF**
+
+				01 CLAIM-DETAILS-IN.					01 CLAIM-DETAILS-OUT.
+					03 CLAIM-NUMBER						03 CLAIM-NUMBER
+					03 CLAIM-AMT							03 CLAIM-AMT
+
+
+I WANT TO MOVE THE DATA >   1. GROUP MOVE -> DONT USE
+						2. SIMPLE MOVE			-> MOVE CLAIM-NUMBER  TO CLAIM-NUMBER??   NO -INVALID  -COMPILATION
+		
+	3. MOVE OF**		MOVE CLAIM-NUMBER OF CLAIM-DETAILS-IN
+								TO
+						CLAIM-NUMBER OF CLAIM-DETAILS-OUT.
+
+	ANY TIME - IF U HAVE SAME VARIBALE NAME IN 2/MORE DIFF GROUP.. THEN  WE MUST USE OF CLAUSE AND POINT THE GROUP NAME.
+
+				ACCEPT CLAIM-NUMBER>> INVALID 		-- ACCEPT CLAIM-NUMBER OF CLAIM-DETAILS-IN << VALID
+				DISPLAY CLAIM-NUMBER > INVALID		-> DISPLAY CLAIM-NUMBER OF CLAIM-DETAILS-OUT.
+
+===
+1. DISPLAY  - HELLO
+2. DEFINE -> CAL 
+3. ASSIGNEMENT:		CODE A SIMPLE COBOL PGM ->  2 GROUP (IN-OUT)
+							-> DEFINE 10 VARIBALE << ONLY BUSINESS DATA VARIABLE..  ONLY CLAIM DATA.
+										
+									CLAIM-STATUS  -> BUSINESS VARIBALE
+									CUSTOMER-NAME -> NO -CUSTOMER DATA
+
+									CLAIM-TYPE	-> BUSINESS VAIRBALE
+									CONTACT NUMBER -> CUSTOMER DATA
+							-> ACCEPT THEM INPUT GROUP VARI
+							-> MOVE THEM TO OUTPUT 
+							-> DISPLAY THOSE 10 VARIBALE.
+	O/P
+			****CLAIM DATA *********
+			1. CLAIM NUMBER:   123445
+			2. CLAIM TYPE	:     MEDICAL
+			3. CLAIM STATUS :   APPROVED
+				...		
+
+
+===

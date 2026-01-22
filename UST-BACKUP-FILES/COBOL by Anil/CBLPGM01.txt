@@ -1,0 +1,20 @@
+       ID DIVISION.                                                     00010000
+       PROGRAM-ID. CBLGPM01.                                            00020000
+       AUTHOR. NAME.                                                    00030000
+       DATE-WRITTEN. TODAY.                                             00040000
+                                                                        00050000
+       ENVIRONMENT DIVISION.                                            00060000
+       INPUT-OUTPUT SECTION.                                            00070000
+       FILE-CONTROL.                                                    00080000
+                                                                        00090000
+       DATA DIVISION.                                                   00100000
+       FILE SECTION.                                                    00110000
+       WORKING-STORAGE SECTION.                                         00120000
+       LINKAGE SECTION.                                                 00130000
+                                                                        00140000
+       PROCEDURE DIVISION.                                              00150000
+       000-MAIN-PARA.                                                   00160000
+           DISPLAY  ' HELLO  ALL'.                                      00170000
+           DISPLAY  ' WELCOME ALL '.                                    00180000
+           STOP RUN.                                                    00190000
+

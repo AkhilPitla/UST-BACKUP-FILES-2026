@@ -1,0 +1,112 @@
+Two files VB 80 bytes 
+firstfile 1- 10 cus-id, 11 - space, 12-20--> key value
+second file cus-id 1-10, key value --> 22- 30
+
+compare two files
+
+three outputs --> 1 . matched 2. unmtacthed input1 3. unmatched input2 
+
+Procedure division
+open input key-file1
+open input key-file2
+open output output1, output
+
+read-para-input1.
+read keyfile-1 at until eoy1 = 'y'
+
+read-para-input2.
+read keyfile-2 at end eoy2 = 'y'
+perform writepara until eoy1 = 'y' or eoy2 = 'y'
+
+writepara.
+If key-file1 = key-file2
+	write input-record-1 to output-1
+	write input-record-2 to output-1	
+	read-para-input1
+	read-para-input2
+
+else if key-file1 > key-file2
+	write key-file1 to outpt-2
+	read-para-input1
+else 
+    write key-file2 to 	output-3
+    read-para-input2
+end-if.
+
+
+//jn1 dd dsn='file1'
+//jn2 dd dsn='file2'
+//output dd dsn='file3'
+//Sort 	fileds = copy
+//joinkeys jn1 include=(0,2,eq,ch)
+//joinkeys jn2 include=(0,2,eq,ch)
+//
+//jn1, jn2, paired, output
+
+
+05 WS-DATE1 PIC X(8) VALUE '20140831'.
+05 WS-DATE2 REDEFINES WS-DATE1 PIC 9(3).
+ 
+DISPLAY WS-DATE2. 201
+
+01 WS-STRING PIC X(15) VALUE 'ABCDACDADEAAAFF'.
+
+inspect WS-STRING replacing all 'A' by '#' between d and d
+Perfect answer:
+	IDENTIFICATION DIVISION.
+PROGRAM-ID. HELLO-WORLD.
+
+ENVIRONMENT DIVISION.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 WS-STRING        PIC X(50) VALUE 'ABCDACDADEAAAFF'.
+01 WS-IDX           PIC 9(4) COMP.
+01 WS-IN-RANGE      PIC X VALUE 'N'.
+01 WS-CHAR          PIC X.
+01 WS-CHAR-IDX      PIC 9.
+
+PROCEDURE DIVISION.
+    MOVE 1 TO WS-IDX
+    MOVE 1 TO WS-CHAR-IDX
+    PERFORM UNTIL WS-IDX > LENGTH OF WS-STRING
+        MOVE WS-STRING(WS-IDX:1) TO WS-CHAR
+        IF WS-CHAR = 'A'
+          IF WS-CHAR-IDX = 3
+              MOVE '#' TO WS-STRING(WS-IDX:1)
+          END-IF
+          ADD 1 TO WS-CHAR-IDX
+        END-IF
+        ADD 1 TO WS-IDX
+    END-PERFORM.
+
+    DISPLAY WS-STRING
+    STOP RUN.
+
+STOP RUN.
+
+6 steps ... job abended in 5th step .
+3rd step 1st gen (+1) 0 -1
+4th step 2nd gen (+2) 0
+job abend in 5th
+6th step input (+1) 0
+	input(+2) -1
+
+WS-VAR1 pic x(5) value 'AKHIL'.
+
+Perform read-1 varying idx 1 by 1 until eoy
+ perform varying idx2 1 by 1 until maxlenth
+      if record[idx[idx2[1:]] = ws-var1
+	display record[idx[idx2[1:5]]
+	end-if
+
+	
+query to pull 3rd maximum slary
+
+select max(salary) from table where max(salary where max(salary
+
+Write jcl sort to write only matched 1st record into a matched file the below are the keys of two input files
+
+12	22
+13	33
+11	10
+10	11

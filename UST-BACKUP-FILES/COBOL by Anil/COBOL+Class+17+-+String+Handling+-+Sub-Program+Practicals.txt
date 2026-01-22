@@ -1,0 +1,118 @@
+COBOL (Common Business Oriented Language)
+--------
+Intro COBOL Program Structure          -              Division, Section & Paragraph					-- DONE	
+Variable Declarations                  -              Level Numbers, PIC clause, Data types & Size	-- DONE
+Input-Output & Arithmetic              -              VALUE CLAUSE, Accept & Display - Compute		-- DONE
+Data Movement Verbs                    -              Simple Move, Move with Of clause, Group Move & CORR	-- DONE
+Conditional Statements                 -              IF & Evaluate Statement – Continue & Next Sentence  -- DONE
+Control Sequence Verbs                 -              Perform ,STOP RUN, GOBACK, EXIT, EXIT PROGRAM, GOTO -- DONE
+File Handling                          -              OPEN, READ, WRITE, REWRITE, DELETE & CLOSE	
+Memory Saving                          -              Usage Clause, 88 Level Number, Redefines & Renames 66 LEVEL
+Array-Occurs table                     -              Search & Search All - PERFORM VARYING
+Sub-Program                            -              CALL Statement                (Static & Dynamic Call)
+String Handling Verbs                  -              String, Unstring, Inspect & Referential
+=============================================================================================================
+1. DISPLAY PGM    2. ADDPGM01 -ABEND   3. CLAIM DATA 10 VARIABLE.    4. CUSTPGM3   5. CARDPGM1    6. ACCTPGM1, ACCTPGM2
+7. ACCTPGM1 -2 FILE.   8. ASSIGMENT-(YOUTUBE CHANNEL-COBOL-11)  9. CBLPGM33 -> LOOKUP PGM  (EMPOLYEE TASK)  10 MAINPGM-SUBPGM01 - SUBPGM02?
+=============================================================================================================
+COBOL CLASS 17:-
+------------------------------------------------------
+CALL STATEMENT -- TYPE  1. STATIC  2. DYNAMIC  3. DIFF  4. BY REFERNECE  OR CONTENT  5. HOW TO CODE SUBPGM LINKAGE SECTION 6. POINTER
+---
+String Handling Verbs                 
+ -              String, Unstring, Inspect & Referential
+----------------------------------------
+
+DATA IN COBOL -  1. NUEMRIC DATA		--> COMPUTE.. ADD.. 
+				2. ALP-NUMERIC	--> STRING HANDLING STATEMENTS
+
+
+	STRING HANDLING STATEMENT:		STRING  -> USED TO CONCATNATE THE INDIVIDULE STRING INTO 1 STRING
+								UNSTRING ->  SPLIT 1 SINLE STRING INTO MULTIPLE
+
+								INSPECT  -> 2 CONCEPTS		1. WE CAN COUNT NUMBER OF CHAR IN A GIVEN STRING		- TALLYING
+														2. WE CAN USE IT TO REPLACE CHAR IN A GIVEN STRING		- REPLACING
+
+								CONCEPT -> REFERENTIAL MODIFICATION ->  KIND OF SUB-STRING (SYNTAX ON ALP-NUMEIC VARIBALE)
+
+INSPECT -> TALLYING:
+
+	FIND THE LENGTH OF THE STRING IN A VARIBALE:   WE USE THIS POINT IN COBOL-DB2 PGM -> DEALING 'VARCHAR' DATATYPE
+
+HOW TO FIND A LENGTH OF STRING:--
+
+	EX: 	CUST-NAME		PIC  X(20) 	VALUE  'ANIL'.
+
+			DISPLAY  LENGTH OF CUST-NAME.		--> 20		-> A-Z/0-9/SPACE/SPECIAL CHAR ARE COUNTABLE
+
+		INSPECT	 CUST-NAME	TALLYING  STR-LEN	 FOR  CHARACTER.		20
+
+		INSPECT	CUST-NAME		TALLYING  STR-LEN	FOR  CHARACTER BEFORE INITIAL SPACE.		== STR-LEN = 4
+
+					ANILbbbbbbbb    b -BLANK SPACE
+
+	EX: CUST-NAME: ANIL POLSANI
+
+			INSPECT	CUST-NAME		TALLYING  STR-LEN	FOR  CHARACTER BEFORE INITIAL SPACE.		== STR-LEN = 4   - INCORRECT..
+
+TO FIND A STRING LENGTH ->  TRICK -> COUNT HOW MANY EXTRA LEFT OVER SPACE ARE PRESENT ON RIGHT SIDE::
+
+			TO FIND THE STR-LEN:	3 WAYS		1. INSPECT					- INTERVIEW
+											2. OCCURS		-PROJECT USED
+											3. REFERENTIAL 				- INTERVIEW
+
+--INSPECT:	2STEPS:			1. FIND EXTRA SPACE LENGTH
+							2. SUBTRACT THE SPACE LEN WITH TOTAL LENGTH .
+
+		CUST-NAME;  X(20) -> ANIL POLSANI
+
+			1.
+				MOVE  ZERO  TO  WS-SPACE-LEN.
+				INSPECT  FUNCTION  REVERSE(CUST-NAME)  TALLYING WS-SPACE-LEN  FOR LAEDING SPACE.
+
+			ANIL POLSANIbbbbbbbb	reverse - bbbbbbbbINASLOP LINA		== WS-SPACE-LEN = 8
+
+			2.
+				MOVE  ZERO  TO  STR-LEN.
+				COMPUTE STR-LEN  =   LENGTH OF CUST-NAME   -  WS-SPACEL-LEN.
+						12				20					8
+		
+
+		
+-- REFERENTIAL -> SUB-STRING
+															START-POS:NUM OF CHAR
+				ACCOUNT-NUMBER:		S12222			IF ACCT-NUMBER(1:1) = 'S'		-SAVINGS
+									C11222						(1:1) = 'C'		-CURRENT
+
+									S1111BA888		IF ACCT-NUMBER(6:2) = 'BA'  - THEN DO THIS..
+
+
+		MOVE  LENGTH OF CUST-NAME  TO  STR-LEN. (20)
+																				ANIL POLSANIbbbbbbbb
+		PERFORM VARYING  WS-I  FROM STR-LEN  BY  -1 UNTIL  WS-I < 20
+				IF CUST-NAME(WS-I:1) = SPACE
+					 CONTINUE
+				ELSE
+					 DISPLAY 'STR-LEN  IS '   WS-I
+					EXIT THE LOOP
+				END-IF
+		END-PERFORM.
+
+==> TRAINER -. TICKY
+
+			-> ANY PROJECT PGM -> IF U SEE THE PGM IS GOING WRONG PATH -> ABEND THE PGM
+
+				PROJECT ->     MOVE  3200  TO ABEND-CODE-VAR.	
+							 CALL 'ABENDPGM'  USING ABEND-CODE-VAR.			1. ABENDPGM -WIL BE EXISTING
+																		2. ABEND -> ABCODE - 3200
+
+				TRAINING ->    01 WS-ABENDPGM   PIC   X(8)  VALUE 'ANILPGM'.
+
+								CALL WS-ABENDPGM.					1. DYNAMIC - SUBPGM LOAD NOT REQUIRED.
+																2. DURING EXECUTION -> CALL -TO A PGM -WHICH DO NOT HAVE LOAD
+																		--> ABENDING -> S806 -> LOAD NOT FOUND
+
+				PROJECT -> JCL JOB -> SOMETIME U NEED ABEND THE UR JOB
+	
+							//STEPNAME   EXEC  PGM=ABEND806  	--> THIS PGM NEVER EXIST -- EXEUTING -> S806
+

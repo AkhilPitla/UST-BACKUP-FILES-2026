@@ -1,0 +1,174 @@
+COBOL (Common Business Oriented Language) – 12-15 sessions
+--------
+Intro COBOL Program Structure          -              Division, Section & Paragraph					-- DONE	
+Variable Declarations                  -              Level Numbers, PIC clause, Data types & Size	-- DONE
+Input-Output & Arithmetic              -              VALUE CLAUSE, Accept & Display - Compute		-- DONE
+Data Movement Verbs                    -              Simple Move, Move with Of clause, Group Move & CORR	-- DONE
+Conditional Statements                 -              IF & Evaluate Statement – Continue & Next Sentence  -- DONE
+Control Sequence Verbs                 -              Perform ,STOP RUN, GOBACK, EXIT, EXIT PROGRAM, GOTO -- DONE
+File Handling                          -              OPEN, READ, WRITE, REWRITE, DELETE & CLOSE	
+Memory Saving                          -              Usage Clause, 88 Level Number, Redefines & Renames 66 LEVEL
+Array-Occurs table                     -              Search & Search All - PERFORM VARYING
+Sub-Program                            -              CALL Statement                (Static & Dynamic Call)
+String Handling Verbs                  -              String, Unstring, Inspect & Referential
+=============================================================================================================
+1. DISPLAY PGM    2. ADDPGM01 -ABEND   3. CLAIM DATA 10 VARIABLE.    4. CUSTPGM3   5. CARDPGM1    6. ACCTPGM1, ACCTPGM2
+7. ACCTPGM1 -2 FILE.   8. ASSIGMENT-(YOUTUBE CHANNEL-COBOL-11)
+=============================================================================================================
+COBOL CLASS 15:-
+==================================================
+OCCURS  - RECORD REPETITION:
+
+		--> COBOL PGM -> WE PROCESS ONLY 1 RECORD AT A TIME..
+					--> DEFINE A RECORD -> 1 MEMORY ALLOCATION..
+		-> IN COBOL PGM - IF U WANT TO STORE MULTIPLE RECORD
+					--> DEFINE A RECORD LAYOUT -> OCCURS - MULTIPLE MEMORY ALLOCATION
+
+	==> THIS CONCEPT IS USED -IN LOOK-UP TOPIC.
+
+		COBOL FILE PGM 	-> MULTIPLE INPUT FILE		1. MAIN INPUT FILE 
+												2. OTHER REFERENCE FILE 
+
+			MATCHING LOGIC	->  1. FILE DYNAMIC NATURE OF DATA - MILLION RECORDS
+								2. COMMON KEY FIELDS
+
+
+EX:
+		ACCOUNT FILE: (KEY FIELD - ACCT-NUM)					REF FILE - BRANCH DETAILS (B-CODE KEY)
+		-												--
+		ACCT-NUM ,CUST-NAME , ACCT-BH-CODE					BRANCH-CODE	, B-NAME
+		A1111	ANIL			B1								B1		 HYD
+		A2222	ARUN			B4								B2		 BANG
+		A3333	SUNIL		B3								B3
+		A44444	,,,,,		B2								B4
+															..
+															B10...
+
+				--> I WANT TO GET, COMPARE MY ACCOUNT DATA WITH BRANCH FILE - GET -B-NAME.
+
+WITHOUT LOOK-UP:
+				FOR EACH ACCT-RECORD *A11111	-- SEARCH FOR BRACNH CODE IN -BRANCH  -> OPEN THE FILE -> READ EACH RECORD = ACCT-FILE-INPUT
+																									--MATCH- PROCESS
+
+			FOR EACH ACCOUNT RECORD --> WE NEED TO OPEN - READ FILE TILL IT FIND MATCH -CLOSE IT.
+																				
+
+LOOK-UP:  		1. 2 FILE 	1. INPUT  - 2. REFERENCE
+				2. DIFF KEY FILEDS -> ACCT-NUM , BRANCH-CODE
+				3. REFERE FILE DATA - STATIC - NOT MANY CHANGE -WITH COUNTABLE RECORD.
+
+
+		1. IN THE PGM:
+				1. CREATE THE OCCURS TABLE FOR ALL BRANCH CODE (2 WAYS)
+					1. DATA IS IN A FILE**
+					2. DATA IS IN A COPYBOOK**
+
+			DATA IS IN A FILE:
+		1.					01 BR-DETAILS.			   
+								03 BRACH-TABLE	OCCURS  1-50 TIMES  DEPENDING ON BRANH-COUNT-VAR
+																	INDEXED BY  A1.
+									05 BR-CODE 	PIC  X(02).
+									05 BR-NAME	PIC	X(10).
+
+							01  BRANH-COUNT-VAR	PIC  9(02) VALUE ZERO.
+							01  WS-I			     PIC	9(02)  VALUE ZERO.
+
+		2.		--> PROCEDURE DIVISION.
+
+				--> 1000-INITIAL-PARA.
+							-> OPEN THE BRACH FILE/ ACCT-FILE
+							-> PERFORM 150-BUILD-BR-TABLE-PARA  THRU 150-EXIT						
+										UNTIL  WS-END-OF-B-FILE = 'Y'.
+
+
+		3.		--> 150-BUILD-BR-TABLE-PARA.
+						--> READ BR-FILE
+							AT END
+								MOVE  'Y'  TO WS-END-OF-B-FILE
+								GO TO 150-EXIT.
+							ADD +1  TO   WS-I BRANH-COUNT-VAR.
+							MOVE  BR-CODE-FILE   TO   BR-CODE(WS-I)
+							MOVE  BR-NAME-FILE   TO   BR-NAME(WS-I)
+
+		4.	---> 	300-PROCESS-PARA (ACCT-FILE RECORD - EACH RECORD(
+						PERFORM  310-FIND-BR-NAME-PARA  THRU 310-EXIT.
+
+
+		5.	-->		310-FIND-BR-NAME-PARA.  (IF DATA IS IN SORTED ORDER)
+
+						MOVE BR-CODE-ACCT-FILE   TO  WS-BR-CODE-INPUT.
+						   SEARCH ALL  BR-TABLE
+								AT END
+									DISPLAY 'BRACH CODE IS NOT FOUND ' WS-BR-CODE-INPUT
+								WHEN BR-CODE(A1) = WS-BR-CODE-INPUT
+										MOVE BR-NAME(A1)  TO  WS-BRH-NAME
+							END-SEARCH.
+
+					OR OR OR
+
+		5.	-->		310-FIND-BR-NAME-PARA.  (IF DATA IS NOT IN SORTED ORDER)
+						SET A1  TO 1.											-> REQUIRED -RESET THE INDEX
+
+						MOVE BR-CODE-ACCT-FILE   TO  WS-BR-CODE-INPUT.
+						   SEARCH  BR-TABLE
+								AT END
+									DISPLAY 'BRACH CODE IS NOT FOUND ' WS-BR-CODE-INPUT
+								WHEN BR-CODE(A1) = WS-BR-CODE-INPUT
+										MOVE BR-NAME(A1)  TO  WS-BRH-NAME
+							END-SEARCH.
+
+DATA:  IF THE DATA IN OCCURS TABLE IS IN SORT ORDER ?    YES -> SEARCH ALL
+												  NO  -> SEARCH
+
+SEARCH -->  LINER SEARCH
+
+1ST ACCT-RECORD
+EX:		B1,B2,B3... B10		-FIND => B8
+
+		B1=B8? , B2=B8...   B8=B8	--> FOUND  -> DISPLAY BR-NAME(A1) -> BRANH-NAME
+		 ^
+
+2ND ACCT-RECORD -> B3
+
+		SEARCH -->  B3=B8? , B3=B9 , B3=B10 => NOT FOUND.
+
+
+SEARCH ALL -> BINARY SEARCH/MID-POS LOGIC
+
+EX:		B1,B2,B3... B10		-FIND => B8
+
+	> 10/2	 5POS -> B5 = B8?  NO ,  B5 < B8!!  YES --> SKIP B1,B2,B3,B4,B5
+
+	B6,B7,B8,B9,B10
+
+	> 5/2	3RD POS -> B8 = B8 -> FOUND  -> MOVE BR-NAME(A1)  TO  WS-BRCH-BAME.
+
+=====
+
+ LOOK-UP TABLE - USING COPYBOOK:
+
+		IBMUSER.T5.COPYLIB(BRCHCPY1)
+				
+			01 BRANCH-DETAILS.
+				03 FILLER			PIC		X(06)  VALUE  'B1,HYD '.
+				03 FILLER			PIC		X(06)  VALUE  'B2,HYD '.
+				03 FILLER			PIC		X(06)  VALUE  'B3,HYD '.
+				03 FILLER			PIC		X(06)  VALUE  'B4,HYD '.
+				03 FILLER			PIC		X(06)  VALUE  'B5,HYD '.	
+			...
+		   01 BRACH-DETAILS-RED  REDEFINES BRANCH-DETAILS.
+				03 BRCH-TABLE  OCCURS  10 TIMES.
+					05 BR-CODE	PIC		X(02).
+					05 BR-NAME    PIC  	X(04).
+
+
+	--COPYBOOK CHANGE -> WHAT U WIL DO..		- 1. SCAN  2. PGM NAME  3. CHANGE  4. COMPILE .
+
+	COPYBOOK -> LAYOUT OF FILE -> IT WILL NEVER CHANGE
+		
+	COPYBOOK -> DATA IN IT  -->  YES..
+
+
+
+
+

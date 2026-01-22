@@ -1,0 +1,138 @@
+       ID DIVISION.                                                     00010000
+       PROGRAM-ID. CARDPGM1.                                            00020000
+       AUTHOR. NAME.                                                    00030000
+       DATE-WRITTEN. TODAY.                                             00040000
+                                                                        00050000
+       ENVIRONMENT DIVISION.                                            00060000
+       INPUT-OUTPUT SECTION.                                            00070000
+       FILE-CONTROL.                                                    00080000
+                                                                        00090000
+       DATA DIVISION.                                                   00100000
+       FILE SECTION.                                                    00110000
+       WORKING-STORAGE SECTION.                                         00120000
+       01 CARD-DETAILS-IN.                                              00130000
+           03 CARD-NUMBER   PIC   X(05).                                00140000
+           03 CUST-NAME     PIC   X(10).                                00150000
+           03 CARD-LIMIT    PIC  S9(05).                                00160000
+           03 CARD-DUE-AMT  PIC  S9(05).                                00170000
+                                                                        00180000
+       01 CARD-DETAILS-OUT.                                             00190000
+           03 CARD-NUMBER   PIC   X(05) VALUE SPACE.                    00200000
+           03 CUST-NAME     PIC   X(10) VALUE SPACE.                    00210000
+           03 CARD-LIMIT    PIC  S9(05) VALUE ZERO.                     00220000
+           03 CARD-DUE-AMT  PIC  S9(05) VALUE ZERO.                     00230000
+                                                                        00240000
+       01  WS-ANY-MORE-INPUT   PIC   X(01)  VALUE SPACE.                00250000
+       01  WS-VALID-INPUT      PIC   X(01)  VALUE SPACE.                00260000
+       01  WS-IN-REC-CNT       PIC   9(02)  VALUE ZERO.                 00270000
+       01  WS-OT-REC-CNT       PIC   9(02)  VALUE ZERO.                 00280000
+                                                                        00290000
+       PROCEDURE DIVISION.                                              00300000
+       000-MAIN-PARA.                                                   00310000
+           DISPLAY  'CARDPGM1 STARTED'.                                 00320000
+                                                                        00330000
+           PERFORM  100-INITIAL-PARA  THRU 100-EXIT                     00340000
+           PERFORM  200-GET-INPUT-PARA  THRU 200-EXIT                   00350000
+           PERFORM  300-PROCESS-PARA  THRU 300-EXIT                     00360000
+                           UNTIL  WS-ANY-MORE-INPUT = 'N'.              00370000
+                                                                        00380000
+           DISPLAY  'TOTAL  INPUT REC COUNT  '  WS-IN-REC-CNT.          00390000
+           DISPLAY  'TOTAL  OUTPUT REC COUNT '  WS-OT-REC-CNT.          00400000
+           STOP RUN.                                                    00410000
+                                                                        00420000
+       100-INITIAL-PARA.                                                00430000
+           MOVE   ZERO    TO   WS-IN-REC-CNT                            00440000
+                               WS-OT-REC-CNT.                           00450000
+                                                                        00460000
+           MOVE   'Y'     TO   WS-ANY-MORE-INPUT.                       00470000
+                                                                        00480000
+           MOVE   SPACE  TO   CARD-NUMBER OF CARD-DETAILS-IN            00490000
+                              CUST-NAME   OF CARD-DETAILS-IN.           00500000
+           MOVE   ZERO   TO   CARD-LIMIT  OF CARD-DETAILS-IN            00510000
+                              CARD-DUE-AMT OF CARD-DETAILS-IN.          00520000
+                                                                        00530000
+       100-EXIT. EXIT.                                                  00540000
+                                                                        00550000
+       200-GET-INPUT-PARA.                                              00560000
+           ACCEPT  CARD-NUMBER OF CARD-DETAILS-IN                       00570000
+           ACCEPT  CUST-NAME   OF CARD-DETAILS-IN.                      00580000
+           ACCEPT  CARD-LIMIT  OF CARD-DETAILS-IN                       00590000
+           ACCEPT  CARD-DUE-AMT OF CARD-DETAILS-IN.                     00600000
+           ADD  +1    TO   WS-IN-REC-CNT.                               00610000
+       200-EXIT. EXIT.                                                  00620000
+                                                                        00630000
+       300-PROCESS-PARA.                                                00640000
+           MOVE  'Y'   TO  WS-VALID-INPUT.                              00650000
+           PERFORM  310-AUDIT-INPUT-PARA  THRU 310-EXIT.                00660000
+                                                                        00670000
+           IF  WS-VALID-INPUT = 'Y'                                     00680000
+               PERFORM  340-MOVE-DISPLAY-PARA  THRU 340-EXIT            00690000
+           END-IF.                                                      00700000
+                                                                        00710000
+           ACCEPT  WS-ANY-MORE-INPUT.                                   00720000
+           IF WS-ANY-MORE-INPUT = 'Y'                                   00730000
+               PERFORM  200-GET-INPUT-PARA  THRU 200-EXIT               00740000
+           END-IF.                                                      00750000
+       300-EXIT. EXIT.                                                  00760000
+                                                                        00770000
+       310-AUDIT-INPUT-PARA.                                            00780000
+           IF CARD-NUMBER OF CARD-DETAILS-IN = SPACE                    00790000
+               MOVE  'N'   TO  WS-VALID-INPUT                           00800000
+               GO TO 310-EXIT                                           00810000
+           END-IF.                                                      00820000
+                                                                        00830000
+           IF CUST-NAME OF  CARD-DETAILS-IN = SPACE                     00840000
+               MOVE  'N'  TO  WS-VALID-INPUT                            00850000
+               GO TO 310-EXIT                                           00860000
+           END-IF.                                                      00870000
+                                                                        00871000
+           IF CARD-LIMIT OF CARD-DETAILS-IN < 0                         00872000
+               MOVE  'N'   TO WS-VALID-INPUT                            00873000
+               GO TO 310-EXIT                                           00874000
+           END-IF.                                                      00875000
+                                                                        00876000
+           IF CARD-DUE-AMT OF CARD-DETAILS-IN < 0                       00877000
+               MOVE  'N'   TO  WS-VALID-INPUT                           00878000
+           END-IF.                                                      00879000
+                                                                        00880000
+       310-EXIT. EXIT.                                                  00890000
+                                                                        00900000
+       340-MOVE-DISPLAY-PARA.                                           00910000
+           MOVE  CARD-NUMBER OF CARD-DETAILS-IN   TO                    00920000
+                         CARD-NUMBER OF CARD-DETAILS-OUT.               00921000
+           MOVE  CUST-NAME   OF CARD-DETAILS-IN   TO                    00930000
+                         CUST-NAME   OF CARD-DETAILS-OUT.               00931000
+           MOVE  CARD-LIMIT  OF CARD-DETAILS-IN   TO                    00940000
+                         CARD-LIMIT  OF CARD-DETAILS-OUT.               00941000
+           MOVE  CARD-DUE-AMT OF CARD-DETAILS-IN  TO                    00950000
+                          CARD-DUE-AMT OF CARD-DETAILS-OUT.             00960000
+                                                                        00970000
+           DISPLAY  'VALID CARD DETAILS ARE ' CARD-DETAILS-OUT.         00980000
+           ADD +1  TO  WS-OT-REC-CNT.                                   00990000
+                                                                        01000000
+       340-EXIT. EXIT.                                                  01010000
+
+
+//IBMUSERX  JOB NOTIFY=&SYSUID              
+//STEP1   EXEC  PGM=CARDPGM1                
+//STEPLIB   DD  DSN=IBMUSER.T5.LOAD,DISP=SHR
+//SYSPRINT  DD SYSOUT=*                     
+//SYSOUT    DD SYSOUT=*                     
+//SYSIN  DD *                               
+C1111                                       
+ANIL                                        
+10000                                       
+04000                                       
+Y                                           
+C1111                                       
+ARUN                                        
+10000                                       
+05000                                       
+Y                                           
+C3333                                       
+     
+10000
+02000
+N    
+/*   
+//   

@@ -1,0 +1,240 @@
+COBOL (Common Business Oriented Language) – 12-15 sessions
+--------
+Intro COBOL Program Structure          -              Division, Section & Paragraph					-- DONE	
+Variable Declarations                  -              Level Numbers, PIC clause, Data types & Size	-- DONE
+Input-Output & Arithmetic              -              VALUE CLAUSE, Accept & Display - Compute		-- DONE
+Data Movement Verbs                    -              Simple Move, Move with Of clause, Group Move & CORR	
+Conditional Statements                 -              IF & Evaluate Statement – Continue & Next Sentence  
+Control Sequence Verbs                 -              Perform ,STOP RUN, GOBACK, EXIT, EXIT PROGRAM, GOTO 
+File Handling                          -              OPEN, READ, WRITE, REWRITE, DELETE & CLOSE
+Memory Saving                          -              Usage Clause, 88 Level Number, Redefines & Renames 66 LEVEL
+Array-Occurs table                     -              Search & Search All - PERFORM VARYING
+Sub-Program                            -              CALL Statement                (Static & Dynamic Call)
+String Handling Verbs                  -              String, Unstring, Inspect & Referential
+=============================================================================================================
+1. DISPLAY PGM    2. ADDPGM01 -ABEND   3. CLAIM DATA 10 VARIABLE.    4. CUSTPGM3 
+=============================================================================================================
+COBOL CLASS 07:-
+===============================
+Control Sequence Verbs                 -              Perform ,STOP RUN, GOBACK, EXIT, EXIT PROGRAM, GOTO 
+--
+MOVE - IF - PERFORM -- WE NEED THESE	
+	MOVE -> PASSING DATA B/W VARIBALE
+	IF	-> LOGIC - BUSINESS COND / RULES / FILTER/ VALIDATION.
+	-PERFORM.
+
+CONTROL SEQ FLOW:  -- TO COME OUT OF CODE
+							
+STOP RUN			--> USED TO PASS THE CONTROL OUT OF THE COBOL PGM , THE CONTROL WILL GO BACK TO OS ONLY.	--> ONLY MAINPGM(PGMA)
+EXIT PROGRAM		--> USED TO PASS THE CONTROL OUT OF THE COBOL SUBPGM, SEND CONTOL BACK TO MAINPGM			--> ONLY SUBOGM(PGMB)
+GOBACK			--> USED TO PASS THE CONTROL OUT OF THE COBOL PGM -- CAN BE USED IN ANYPGM.. SEND CONTROL TO BACK FROM WHERE IT RECEVIED.
+
+--> CODE A COBOL PGM ,COMPILE JOB , EXECUTE LOAD - OUTPUT <--
+
+RUNJCL JOB -> SUBMIT -->  SYSTEM WILL EXECUTE --> NOTIFICATION MAXCC=0/ABEND
+
+JCLJOB ->  SUBMIT --> JES (JOB ENTRY SUB-SYSTEM)	-CHECK THE JCL CODE -MISTAKE -> FAIL - JCL ERROR
+
+JCLJOB -> SUBMIT -> JES ->  CHECK CODE -> NO ERROR -> PICK LOAD (EXEC + STEPLIB) --> OS -EXECUTING LOAD -STOP RUN -- OS - JES - NOTIFY -MAXCC=00
+
+	JCLJOB -SUB -JES -LOAD PGMA - OS -EXECUTE PGMA(STOP RUN) - OS - JES - MAXCC=00
+
+	SUBPGM:	- PGM CALLED BY ANOTHER PGM
+
+		PGMA -> CALLING - PGMB
+	MAINPGM              SUBPGM
+
+>JCLJOB - SUB -> JES -> LOAD(PGMA) --> OS -> PGMA --- PGMB(STOP RUN) --OS --> INCORRECT - PGMA IS IN THE SYSTEM WAITING
+
+>JCLJOB - SUB -> JES -> LOAD(PGMA) --> OS -> PGMA --- PGMB(EXIT PROGRAM) --OS --> INCORRECT - PGMA IS IN THE SYSTEM WAITING
+
+>JCLJOB - SUB -> JES -> LOAD(PGMA) --> OS -> PGMA --- PGMB(GOBACK)  --> PGMA(GOBACK)  -- OS  -> JES --> NOTIFY = MAXCCC/ABEND
+
+
+=== CONTROL THE PGM FLOW -WITHIN*:-
+---
+
+	1. PERFORM	-->     USED TO PASS THE CONTROL TO PARAGRAPH FOR EXECUTION
+	2. GOTO		-->	    USED TO PASS THE CONTROL TO PARAGRAPHS FOR EXECUTION
+	3. EXIT		-->  END THE PARA -EXIT THE PARA STATEMENT..
+
+PERFORM  vs GO TO:
+
+	PERFORM  --->  TO PROCESS A LOGIC ON A RECORD..
+				--> IT CAN BE USED TO CREATE THE LOOP
+	--
+	GO TO	-->  TO SKIP A LOGIC FOR A RECORD.
+				--> THIS IS NOT FOR LOOP
+==
+BOOK TOPIC:
+-----
+PERFORM :		2 TYPES		1. INLINE PERFORM 			2. OUTLINE PERFORM
+
+	>>INLINE PEROFRM  -> THE STATEMENT OF LOGIC ARE CODED IN  B/W  PERFORM - END-PERFORM 
+							==> THE LOGIC CANNOT BE EXECUTED FROM OTHER PART OF THE PGM..
+							==>  IF I HAVE SAME CODE TO BE EXECUTED IN REPETITION.
+
+
+	SYNTAX:	1000		PERFORM 
+			1001			S1
+						S2
+						S3
+					END-PERFORM.
+
+			2000  -> U NEED S1,S2,S3  -> CODE AGAIN
+
+
+	>> OUTLINE PERFORM ->  THE STATEMENT OF LOGIC ARE CODED IN AN PARAGRAPH, CONTROL IS PASSED TO IT.
+						==> THE LOGIC (PARA) CAN BE EXECUTED FROM ANYWHERE IN THE PGM
+
+	
+	SYNTAX:	1000		PERFORM   X-PARA.
+
+1500		X-PARA.
+1501			S1
+1502			S2
+			S3.
+
+	
+		2000 -> 	PERFORM  X-PARA.
+
+
+PERFORM -- LOOP:
+
+	EXECUTE A LOGIC -		1. EXECUTE ONLY 1 TIME
+						2. N TIMES (FIXED)
+						3. CONDITION (VARYING)
+	
+INLINE PERFORM:
+				1.  	 	PERFORM
+							S1
+							S2
+						END-PERFORM.
+
+				2.  	 	PERFORM  N TIMES				N - 2,3,4..
+							S1
+							S2
+						END-PERFORM
+
+				3. 		PERFORM  UNTIL CONDITION-IS-TRUE**		--> USED WHEN WE DONT KNOW THE LOOP COUNT.
+											COND - TURE -> LOOP EXIT
+												   FALSE -> LOOP CONTINUE
+
+
+OUTLINE PERFORM
+		
+			1.  PERFORM  X-PARA.
+				S4
+
+			1.  PERFORM X-PARA  N TIMES.			N -2,3,4..
+				S4
+
+			3.  PERFORM  X-PARA  UNTIL COND-IS-TRUE
+				S4
+	
+	X-PARA.
+		S1
+		S2
+		S3.
+
+			EX:		01   WS-I		PIC		9(02) VALUE ZERO.
+
+					PD.
+						MOVE  +1   TO   WS-I.				WS-I = 1
+						PERFORM   UNTIL  WS-I > 10			1 > 10(F)	    2>10(F)  3>10, 4>10... 9>10(F)	 10 > 10	  11>10(T)
+							DISPLAY  WS-I					1		    2					9		 10
+							ADD +1   TO  WS-I			1+1 =2		 1+2=3				 1+9=10		1+10=11
+						END-PERFORM.
+						SX						-> O/P -> 1 2 3... 10
+														 
+
+
+			EX:		01   WS-I		PIC		9(2) VALUE ZERO.
+
+					PD.
+						MOVE  +1   TO   WS-I.				WS-I = 98
+						PERFORM   UNTIL  WS-I > 100			98>100 (F)  99>100		00> 100 (F)   1>100(F) 2>(F).... 00>100
+							DISPLAY  WS-I					98		   99		00
+							ADD +1   TO  WS-I			1+98=99		 1+99 = 1-00  1+0 =1
+						END-PERFORM.
+						SX						
+										O/P: -  1-99?? 1-100 --> INFINTE LOOP
+
+GOOD DEVELOPER -->   NOT ABT HOW START THE LOOP  -> WHEN TO EXIT THE LOOP**
+
+			EX:		01   WS-I		PIC		9(2) VALUE ZERO.
+
+					PD.
+						MOVE  +1   TO   WS-I.			
+						PERFORM   UNTIL  WS-I < 10		1< 10 (T)-EXIT
+							DISPLAY  WS-I				
+							ADD +1   TO  WS-I			
+						END-PERFORM.
+						SX						 
+										O/P: -  NOTHING
+>> PEROFRM VARYING * PERFORM THRU*
+
+======
+
+
+ IF & Evaluate Statement – Continue & Next Sentence  
+=====
+
+HOW TO CODE AN CONDITIONAL STATEMENT (IF/EVALUATE):
+
+				1. ALL POSSIABLE VALUE OF THE DATA VARIABLE MUST BE ON THE CONDITION..  IF GENDER = MALE    AND IF GENDER = FEMALE
+ 				2. ELSE -> USE IT FOR INVALID DATA		- HANDLE THE DATA	  (MAIL.. )
+							INVALID ->  2 WAYS TO HANDLE
+														1. IGNORE IT --> MOVE THE ERROR DATA TO AN ERROR FILE , CORRECT THEM LATER
+														2. HANDLE IT --> DISPLAY + ABEND THE PGM  --> CORRECT IT NOW ONLY.
+
+
+				APPLICATION-A --> PASS DATA --> APPLICATION B (PROCESSING/ADD MORE DETAILS) ---> APPLICATION-C
+											===YOU ARE HERE ==
+												1MILLION -> FEW RECORD ARE INCORRECT?? --> NO > ERROR FILE (SEND IT BACK TO APP-A)
+												1MILLION -> PROCESS -NEW DATA - ISSUE --> ABEND THE PGM - CORRECT DATA - RERUN.
+
+				3. PERFORMANCE --> HIGHER OCCURANCE OF THE VALUE MUST BE 1ST CONDITION..
+
+
+Evaluate --> MUST BE MULTIPLE POSSIABLE VALUE..
+															Evaluate
+											Evaluate TRUE						Evaluate VARIABLE
+
+IF  GENDER = MALE									Evaluate TRUE						Evaluate GENDER
+	DO THIS										WHEN GENDER = MALE					WHEN MALE
+ELSE													DO THIS							DO THIS
+IF  GENDER = FEMALE								WHEN GENDER = FEMALE				WHEN FEMALE
+	DO THE											DO THIS							DO THIS
+ELSE												WHEN OTHER						WHEN OTHER
+    ERROR+ABEND										ERROR + ABEND						ERROR + ABEND
+END-IF											END-Evaluate.						END-Evaluate.
+END-IF
+
+
+IF & Evaluate -> CONDITIONAL STATEMENT -> THEY DECIDE WHAT LOGIC TO RUN ,IN CASE IF CONDTIION TRUE/FALSE
+	--
+CONTINUE & NEXT SENTENCE..  -> DO NOTHING STATEMENT 
+
+	>> CONTINUE  ->  THE CONTROL WILL JUMP TO NEXT STATEMENT -AFTER NEAREST END-IF
+	
+	>> NEXT SENTENCE -> THE CONTROL WILL JUMP TO NEXT SENTEANCE -AFTER NEAREST . (DOT).
+
+
+EX:			S1
+			IF CONDITION-1
+				S2
+				S3
+				IF CONDITION-2
+					-->NOTHING		CONTINUE		OR   NEXT SENTENCE
+				ELSE
+					S4
+					S5
+				END-IF
+				S6
+			ELSE
+				S7,S8
+			END-IF.
+			S9								CONTINUE: -	S6		NEXT SENTENCE:- S9
+
+

@@ -1,0 +1,46 @@
+       ID DIVISION.                                                     00010000
+       PROGRAM-ID. SUBPGM01.                                            00020000
+       AUTHOR. NAME.                                                    00030000
+       DATE-WRITTEN. TODAY.                                             00040000
+                                                                        00050000
+       ENVIRONMENT DIVISION.                                            00060000
+       INPUT-OUTPUT SECTION.                                            00070000
+       FILE-CONTROL.                                                    00080000
+                                                                        00090000
+       DATA DIVISION.                                                   00100000
+       FILE SECTION.                                                    00110000
+       WORKING-STORAGE SECTION.                                         00120000
+       01  WS-SPACE-LEN    PIC   9(02)  VALUE ZERO.                     00130000
+       01  WS-I            PIC   9(02)  VALUE ZERO.                     00131003
+       LINKAGE SECTION.                                                 00140000
+       01  CUST-NAME      PIC   X(20).                                  00150000
+       01  STR-LEN        PIC   9(02).                                  00160000
+       01  LETTER-FOUND   PIC   X(01).                                  00170002
+       PROCEDURE  DIVISION  USING  CUST-NAME STR-LEN LETTER-FOUND.      00180002
+       000-MAIN-PARA.                                                   00190000
+           DISPLAY  'AM IN SUBPGM01'.                                   00200000
+           PERFORM 100-FIND-STR-LEN-PARA THRU 100-EXIT.                 00201002
+           PERFORM 200-FIND-LETTER-PARA  THRU 200-EXIT.                 00201102
+           GOBACK.                                                      00201202
+                                                                        00201302
+       100-FIND-STR-LEN-PARA.                                           00202002
+           MOVE   ZERO   TO WS-SPACE-LEN.                               00210001
+           INSPECT FUNCTION REVERSE(CUST-NAME) TALLYING WS-SPACE-LEN    00220000
+                    FOR LEADING SPACE.                                  00230000
+           DISPLAY  'EXTRA SPACE COUNT '  WS-SPACE-LEN.                 00240000
+           COMPUTE  STR-LEN  =  LENGTH OF CUST-NAME -  WS-SPACE-LEN.    00250000
+                                                                        00260000
+       100-EXIT. EXIT.                                                  00270002
+                                                                        00280002
+       200-FIND-LETTER-PARA.                                            00290002
+           MOVE  +1  TO  WS-I.                                          00300002
+           PERFORM  UNTIL   WS-I > 20  OR  WS-I > STR-LEN               00310004
+                                       OR  LETTER-FOUND = 'Y'           00311005
+               IF CUST-NAME(WS-I:1) = 'A'                               00320002
+                   MOVE  'Y'   TO  LETTER-FOUND                         00330002
+               END-IF                                                   00340002
+               DISPLAY 'WS-I IS '  WS-I                                 00341002
+               ADD +1  TO  WS-I                                         00350002
+           END-PERFORM.                                                 00360002
+       200-EXIT. EXIT.                                                  00370002
+
